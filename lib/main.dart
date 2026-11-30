@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rick_and_morty_index/models/character.dart';
+import 'package:rick_and_morty_index/theme/app_theme.dart';
 import 'package:rick_and_morty_index/widgets/character_card.dart';
 
 void main() {
@@ -38,9 +39,7 @@ class App extends StatelessWidget {
     return MaterialApp(
       title: 'Projet Flutter',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-      ),
+      theme: buildTheme(),
       home: Scaffold(
         body: Center(
           // La carte utilise un Expanded : elle a besoin d'une hauteur bornée.
