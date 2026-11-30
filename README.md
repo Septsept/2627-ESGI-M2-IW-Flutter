@@ -1,10 +1,6 @@
-# [Nom de l'application]
+# Rick and morty Index
 
-> [Une phrase qui résume l'application : à qui elle sert et ce qu'elle permet de faire.]
-
-> **Point de départ du projet Flutter.**
-> Lisez d'abord les [consignes](docs/consignes.md), puis suivez le [guide de démarrage](docs/demarrage.md).
-> Complétez ensuite ce README en remplaçant **tous les passages entre crochets**, et supprimez ce bloc.
+> Application Flutter pour les fans de Rick and Morty : elle permet de parcourir les personnages et les lieux de la série, de consulter leurs fiches détaillées et de garder ses personnages favoris sous la main.
 
 ## Auteur
 
@@ -33,12 +29,15 @@
 
 ## Écrans
 
-| Écran     | Rôle                          | Fichier                      |
-| --------- | ----------------------------- | ---------------------------- |
-| [Accueil] | [Ce que l'utilisateur y fait] | `lib/screens/[fichier].dart` |
-| [Liste]   | [...]                         | `lib/screens/[fichier].dart` |
-| [Détail]  | [...]                         | `lib/screens/[fichier].dart` |
-| [...]     | [...]                         | `lib/screens/[fichier].dart` |
+## Écrans
+
+| Écran                 | Rôle                                                                                 | Fichier                                    |
+| --------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Accueil / Personnages | Liste paginée des personnages, recherche par nom et filtre par statut                | `lib/screens/characters_screen.dart`       |
+| Détail personnage     | Fiche complète d'un personnage (image, espèce, origine, épisodes), ajout aux favoris | `lib/screens/character_detail_screen.dart` |
+| Favoris               | Liste des personnages ajoutés en favoris, partagée avec les autres écrans            | `lib/screens/favorites_screen.dart`        |
+| Lieux                 | Liste des lieux issue de l'API                                                       | `lib/screens/locations_screen.dart`        |
+| Détail lieu           | Informations d'un lieu et liste de ses résidents, cliquables vers leur fiche         | `lib/screens/location_detail_screen.dart`  |
 
 ## API utilisée
 
