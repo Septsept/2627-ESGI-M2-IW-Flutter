@@ -1,3 +1,4 @@
+import 'package:food_app/screens/barcode_search_screen.dart';
 import 'package:food_app/screens/product_list_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,10 +14,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  static const _pages = [
-    ProductListScreen(),
-    Center(child: Text('Recherche par code-barres : à faire')),
-  ];
+  static const _pages = [ProductListScreen(), BarcodeSearchScreen()];
 
   @override
   Widget build(BuildContext context) {
