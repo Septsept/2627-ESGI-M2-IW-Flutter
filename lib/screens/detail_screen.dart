@@ -26,16 +26,42 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.product.formattedTitle)),
-      body: Center(
-        child: imageUrl == null
-            ? const Icon(Icons.fastfood, size: 96)
-            : Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const Icon(Icons.broken_image),
-              ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+
+        children: [
+          SizedBox(
+            height: 250,
+            child: Center(
+              child: imageUrl == null
+                  ? const Icon(Icons.fastfood, size: 96)
+                  : Image.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.broken_image, size: 96),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            widget.product.formattedTitle,
+            style: Theme.of(context).textTheme.headlineSmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Code-barres : ${widget.product.code}',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            widget.product.formattedDescription,
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
+
       bottomNavigationBar: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

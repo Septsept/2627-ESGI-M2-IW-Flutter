@@ -29,11 +29,6 @@ class ProductCard extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          product.formattedDescription,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
       ),
     );
   }
