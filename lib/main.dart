@@ -1,4 +1,5 @@
 import 'package:food_app/models/product.dart';
+import 'package:food_app/screens/detail_screen.dart';
 import 'package:food_app/widgets/product_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,7 +29,7 @@ class App extends StatelessWidget {
       ),
       home: Scaffold(
         appBar: AppBar(title: const Text('Food App')),
-        body: ProductCard(product: nutella),
+        body: ProductDetailScreen(product: nutella),
       ),
     );
   }
