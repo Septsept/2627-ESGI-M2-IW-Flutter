@@ -33,9 +33,7 @@ migrate_working_dir/
 /build/
 /coverage/
 
-ios/*
-android/*
-web/*
+
 # Symbolication related
 app.*.symbols
 
