@@ -1,4 +1,4 @@
-import 'package:food_app/screens/product_list_screen.dart';
+import 'package:food_app/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -16,10 +16,7 @@ class App extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
       ),
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Food App')),
-        body: ProductListScreen(),
-      ),
+      home: const HomeScreen(),
     );
   }
 }

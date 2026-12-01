@@ -1,5 +1,5 @@
 import 'package:food_app/models/product.dart';
-import 'package:food_app/services/fake_product_service.dart';
+import 'package:food_app/services/product_service.dart';
 import 'package:food_app/widgets/product_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,14 +17,18 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   void initState() {
     super.initState();
-    _future = FakeProductService().fetchProducts();
+    _future = ProductService().fetchProducts();
 
     // Quand les produits sont arrivés, on met à jour le nombre dans le titre
-    _future.then((products) {
-      if (mounted) {
-        setState(() => _productCount = products.length);
-      }
-    });
+    _future.then(
+      (products) {
+        if (mounted) {
+          setState(() => _productCount = products.length);
+        }
+      },
+      // En cas d'erreur, c'est le FutureBuilder qui l'affiche : rien à faire ici
+      onError: (_) {},
+    );
   }
 
   @override

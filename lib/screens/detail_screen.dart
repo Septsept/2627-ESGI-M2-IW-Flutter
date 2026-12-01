@@ -25,6 +25,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final imageUrl = widget.product.imageUrl;
 
     return Scaffold(
+      appBar: AppBar(),
       body: ListView(
         padding: const EdgeInsets.all(16),
 
