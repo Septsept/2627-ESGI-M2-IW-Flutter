@@ -1,7 +1,7 @@
 class Product {
   final String code;
-  final String name;
-  final String brands;
+  final String? name;
+  final String? brands;
   final String? imageUrl;
   final String? nutriscore;
   final double? kcal100g;
@@ -9,15 +9,16 @@ class Product {
 
   Product({
     required this.code,
-    required this.name,
-    required this.brands,
+    this.name,
+    this.brands,
     this.imageUrl,
     this.nutriscore,
     this.kcal100g,
     this.ingredients,
   });
 
-  String get formattedTitle => '$name by $brands';
+  String get formattedTitle =>
+      '${name ?? 'Produit sans nom'} by ${brands ?? 'marque inconnue'}';
 
   /// Petite description construite à partir des infos disponibles.
   String get formattedDescription {
