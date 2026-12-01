@@ -1,6 +1,6 @@
-name: projet_flutter
+name: rick_and_morty_index
 description: "Projet du module Programmation multiplateforme avec Flutter."
-publish_to: 'none'
+publish_to: "none"
 version: 1.0.0+1
 
 environment:
