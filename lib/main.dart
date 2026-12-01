@@ -1,7 +1,17 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart'; // même import que dans le reste du projet
+import 'package:provider/provider.dart';
+
+import 'providers/favorites_provider.dart';
+import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const App());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => FavoritesProvider(),
+      child: const App(),
+    ),
+  );
 }
 
 class App extends StatelessWidget {
@@ -10,14 +20,10 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Projet Flutter',
+      title: 'Rick and Morty',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-      ),
-      home: const Scaffold(
-        body: Center(child: Text('Point de départ du projet')),
-      ),
+      theme: buildTheme(),
+      home: const HomeScreen(),
     );
   }
 }

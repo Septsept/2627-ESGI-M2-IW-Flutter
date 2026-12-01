@@ -1,88 +1,93 @@
-# [Nom de l'application]
+# Rick and morty Index
 
-> [Une phrase qui résume l'application : à qui elle sert et ce qu'elle permet de faire.]
-
-> **Point de départ du projet Flutter.**
-> Lisez d'abord les [consignes](docs/consignes.md), puis suivez le [guide de démarrage](docs/demarrage.md).
-> Complétez ensuite ce README en remplaçant **tous les passages entre crochets**, et supprimez ce bloc.
+> Application Flutter pour les fans de Rick and Morty : elle permet de parcourir les personnages et les lieux de la série, de consulter leurs fiches détaillées et de garder ses personnages favoris sous la main.
 
 ## Auteur
 
-| Nom | Prénom | Compte GitHub |
-|-----|--------|---------------|
-| [Nom] | [Prénom] | [@compte] |
+| Nom     | Prénom | Compte GitHub |
+| ------- | ------ | ------------- |
+| Sileber | Yannis | @yann97one    |
 
 ## Présentation
 
-**Problème ou besoin :** [Quel besoin l'application couvre-t-elle ?]
+**Problème ou besoin :** L'univers de Rick and Morty compte plus de 800 personnages, lieux et épisodes, difficiles à parcourir et à retrouver. L'application permet d'explorer facilement ces données, de rechercher un personnage et de garder ses préférés sous la main.
 
-**Utilisateurs visés :** [Pour qui ?]
+**Utilisateurs visés :** Les fans de la série, du curieux qui découvre l'univers au passionné qui cherche une information précise (origine d'un personnage, résidents d'un lieu, etc.), sur téléphone comme sur écran plus large.
 
 **Fonctionnalités principales :**
 
-- [Fonctionnalité 1]
-- [Fonctionnalité 2]
-- [Fonctionnalité 3]
+- Parcourir la liste paginée des personnages et rechercher par nom, avec filtre par statut (vivant, mort, inconnu)
+- Consulter la fiche détaillée d'un personnage (image, espèce, origine, épisodes) et naviguer vers les lieux associés
+- Gérer une liste de favoris partagée entre les écrans
+- Explorer les lieux et leurs résidents
 
 ## Captures d'écran
 
-| [Écran 1] | [Écran 2] | [Écran 3] |
-|-----------|-----------|-----------|
+| [Écran 1]                                 | [Écran 2]                                 | [Écran 3]                                 |
+| ----------------------------------------- | ----------------------------------------- | ----------------------------------------- |
 | ![[Écran 1]](docs/captures/[fichier].png) | ![[Écran 2]](docs/captures/[fichier].png) | ![[Écran 3]](docs/captures/[fichier].png) |
 
 ## Écrans
 
-| Écran | Rôle | Fichier |
-|-------|------|---------|
-| [Accueil] | [Ce que l'utilisateur y fait] | `lib/screens/[fichier].dart` |
-| [Liste] | [...] | `lib/screens/[fichier].dart` |
-| [Détail] | [...] | `lib/screens/[fichier].dart` |
-| [...] | [...] | `lib/screens/[fichier].dart` |
+## Écrans
+
+| Écran                 | Rôle                                                                                 | Fichier                                    |
+| --------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Accueil / Personnages | Liste paginée des personnages, recherche par nom et filtre par statut                | `lib/screens/characters_screen.dart`       |
+| Détail personnage     | Fiche complète d'un personnage (image, espèce, origine, épisodes), ajout aux favoris | `lib/screens/character_detail_screen.dart` |
+| Favoris               | Liste des personnages ajoutés en favoris, partagée avec les autres écrans            | `lib/screens/favorites_screen.dart`        |
+| Lieux                 | Liste des lieux issue de l'API                                                       | `lib/screens/locations_screen.dart`        |
+| Détail lieu           | Informations d'un lieu et liste de ses résidents, cliquables vers leur fiche         | `lib/screens/location_detail_screen.dart`  |
 
 ## API utilisée
 
-- **Nom :** [Nom de l'API]
-- **Documentation :** [URL]
-- **Clé nécessaire :** [Oui / Non. Si oui, expliquer comment la fournir sans la commiter.]
+- **Nom :** Rick and Morty API
+- **Documentation :** https://rickandmortyapi.com/documentation
+- **Clé nécessaire :** Non. L'API est publique et ne demande aucune authentification, donc aucun secret n'est présent dans le dépôt.
 
-| Méthode | Endpoint | Utilisé dans |
-|---------|----------|--------------|
-| GET | `[/chemin?parametre=valeur]` | `lib/services/[fichier].dart` |
-| GET | `[/chemin/{id}]` | `lib/services/[fichier].dart` |
+| Méthode | Endpoint                      | Utilisé dans                           |
+| ------- | ----------------------------- | -------------------------------------- |
+| GET     | `/character?page=1&name=rick` | `lib/services/rick_morty_service.dart` |
+| GET     | `/character/{id}`             | `lib/services/rick_morty_service.dart` |
+| GET     | `/location?page=1`            | `lib/services/rick_morty_service.dart` |
+| GET     | `/location/{id}`              | `lib/services/rick_morty_service.dart` |
 
 ## Architecture
 
 ```
 lib/
 ├── main.dart
-├── models/      [fichiers]
-├── services/    [fichiers]
-├── providers/   [fichiers]
-├── screens/     [fichiers]
-└── widgets/     [fichiers]
+├── models/      character.dart, location.dart, episode.dart
+├── services/    rick_morty_service.dart
+├── providers/   favorites_provider.dart
+├── screens/     home_screen.dart, characters_screen.dart, character_detail_screen.dart,
+│                locations_screen.dart, location_detail_screen.dart, favorites_screen.dart
+└── widgets/     character_card.dart, character_grid.dart
 ```
 
-**État global :** [Quel(s) ChangeNotifier, quelles données ils contiennent, quels écrans les lisent ou les modifient.]
+**État global :** `FavoritesProvider` (un `ChangeNotifier`) contient une `Map<int, Character>` des personnages mis en favoris, avec `isFavorite(id)`, `toggle(character)`, `favorites` et `count`. Il est fourni à la racine par `ChangeNotifierProvider` dans `main.dart`.
+
+Il est **lu** par `CharacterGrid` (cœur de chaque carte, utilisé par la liste, les favoris et les résidents d'un lieu), `CharacterDetailScreen` (cœur de l'AppBar), `FavoritesScreen` (liste des favoris) et `HomeScreen` (badge de la barre de navigation). Il est **modifié** via `toggle` depuis les cœurs de `CharacterGrid` et de `CharacterDetailScreen`.
 
 ## Respect des exigences
 
-| N° | Exigence | Où dans le code | Remarque |
-|----|----------|-----------------|----------|
-| E1 | 4 à 5 écrans minimum | [fichiers] | [nombre d'écrans] |
-| E2 | Liste issue d'un webservice | [fichier et widget] | [gestion du chargement et des erreurs] |
-| E3 | Écran de détail pour chaque élément | [fichier] | [ce qui est passé à l'écran] |
-| E4 | État global avec Provider | [fichier] | [données partagées] |
-| E5 | Layouts | [écrans les plus travaillés] | [adaptation aux tailles d'écran] |
-| E6 | Stateful widget qui modifie le rendu | [fichier et widget] | [ce qui change à l'écran] |
-| E7 | Navigation | [fichiers] | [données transmises] |
+| N°  | Exigence                             | Où dans le code              | Remarque                               |
+| --- | ------------------------------------ | ---------------------------- | -------------------------------------- |
+| E1  | 4 à 5 écrans minimum                 | [fichiers]                   | [nombre d'écrans]                      |
+| E2  | Liste issue d'un webservice          | [fichier et widget]          | [gestion du chargement et des erreurs] |
+| E3  | Écran de détail pour chaque élément  | [fichier]                    | [ce qui est passé à l'écran]           |
+| E4  | État global avec Provider            | [fichier]                    | [données partagées]                    |
+| E5  | Layouts                              | [écrans les plus travaillés] | [adaptation aux tailles d'écran]       |
+| E6  | Stateful widget qui modifie le rendu | [fichier et widget]          | [ce qui change à l'écran]              |
+| E7  | Navigation                           | [fichiers]                   | [données transmises]                   |
 
 ## Installation et lancement
 
 Prérequis : Flutter 3.50.1.
 
 ```bash
-git clone [URL de votre fork]
-cd [dossier]
+git clone https://github.com/yann97one/2627-ESGI-M2-IW-Flutter-Yannis.git
+cd rick_and_morty_index
 flutter pub get
 flutter run
 ```
