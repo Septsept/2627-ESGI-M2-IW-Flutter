@@ -1,4 +1,5 @@
 import 'package:food_app/screens/barcode_search_screen.dart';
+import 'package:food_app/screens/liked_products.dart';
 import 'package:food_app/screens/product_list_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +15,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  static const _pages = [ProductListScreen(), BarcodeSearchScreen()];
+  static const _pages = [
+    ProductListScreen(),
+    BarcodeSearchScreen(),
+    LikedProductsScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.qr_code_scanner),
             label: 'Code-barres',
           ),
+          NavigationDestination(icon: Icon(Icons.thumb_up), label: 'Likes'),
         ],
       ),
     );

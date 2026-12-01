@@ -1,5 +1,7 @@
 import 'package:food_app/models/product.dart';
+import 'package:food_app/providers/liked_provider.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({super.key, required this.product});
@@ -11,24 +13,38 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  bool? _liked;
+  // Le dislike reste local à l'écran (setState),
+  // le like est partagé dans toute l'appli (Provider).
+  bool _disliked = false;
 
-  void _vote(bool value) {
-    setState(() {
-      // re click sur le même bouton annule le vote
-      _liked = _liked == value ? null : value;
-    });
+  void _toggleLike(bool isLiked) {
+    final likedModel = context.read<LikedModel>();
+    if (isLiked) {
+      likedModel.remove(widget.product);
+    } else {
+      likedModel.add(widget.product);
+      setState(() => _disliked = false); // on ne peut pas liker ET disliker
+    }
+  }
+
+  void _toggleDislike(bool isLiked) {
+    setState(() => _disliked = !_disliked);
+    if (_disliked && isLiked) {
+      context.read<LikedModel>().remove(widget.product);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = widget.product.imageUrl;
+    final product = widget.product;
+    final imageUrl = product.imageUrl;
+
+    final isLiked = context.watch<LikedModel>().isLiked(product);
 
     return Scaffold(
       appBar: AppBar(),
       body: ListView(
         padding: const EdgeInsets.all(16),
-
         children: [
           SizedBox(
             height: 250,
@@ -45,41 +61,39 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            widget.product.formattedTitle,
+            product.formattedTitle,
             style: Theme.of(context).textTheme.headlineSmall,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          Text(
-            'Code-barres : ${widget.product.code}',
-            textAlign: TextAlign.center,
-          ),
+          Text('Code-barres : ${product.code}', textAlign: TextAlign.center),
           const SizedBox(height: 16),
-          Text(
-            widget.product.formattedDescription,
-            textAlign: TextAlign.center,
-          ),
+          Text(product.formattedDescription, textAlign: TextAlign.center),
         ],
       ),
-
-      bottomNavigationBar: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            icon: Icon(
-              _liked == true ? Icons.thumb_up : Icons.thumb_up_outlined,
-              color: _liked == true ? Colors.green : null,
-            ),
-            onPressed: () => _vote(true),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: Icon(
+                  isLiked ? Icons.thumb_up : Icons.thumb_up_outlined,
+                  color: isLiked ? Colors.green : null,
+                ),
+                onPressed: () => _toggleLike(isLiked),
+              ),
+              IconButton(
+                icon: Icon(
+                  _disliked ? Icons.thumb_down : Icons.thumb_down_outlined,
+                  color: _disliked ? Colors.red : null,
+                ),
+                onPressed: () => _toggleDislike(isLiked),
+              ),
+            ],
           ),
-          IconButton(
-            icon: Icon(
-              _liked == false ? Icons.thumb_down : Icons.thumb_down_outlined,
-              color: _liked == false ? Colors.red : null,
-            ),
-            onPressed: () => _vote(false),
-          ),
-        ],
+        ),
       ),
     );
   }
