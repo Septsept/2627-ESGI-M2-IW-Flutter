@@ -1,6 +1,5 @@
 import 'package:food_app/models/product.dart';
 import 'package:food_app/screens/detail_screen.dart';
-import 'package:food_app/widgets/product_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
