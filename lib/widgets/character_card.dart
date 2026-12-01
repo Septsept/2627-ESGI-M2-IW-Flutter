@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rick_and_morty_index/theme/app_theme.dart';
 
 import '../models/character.dart';
 
@@ -19,9 +20,9 @@ class CharacterCard extends StatelessWidget {
   Color get _statusColor {
     switch (character.status) {
       case 'Alive':
-        return Colors.green;
+        return RickMortyColors.alive;
       case 'Dead':
-        return Colors.red;
+        return RickMortyColors.dead;
       default:
         return Colors.grey;
     }
