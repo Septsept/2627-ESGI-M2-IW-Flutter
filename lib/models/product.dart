@@ -7,7 +7,7 @@ class Product {
   final double? kcal100g;
   final String? ingredients;
 
-  Product({
+  const Product({
     required this.code,
     this.name,
     this.brands,

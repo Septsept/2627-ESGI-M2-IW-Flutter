@@ -1,5 +1,4 @@
-import 'package:food_app/models/product.dart';
-import 'package:food_app/screens/detail_screen.dart';
+import 'package:food_app/screens/product_list_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -11,15 +10,6 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nutella = Product(
-      code: '3017624010701',
-      name: 'Nutella',
-      brands: 'Ferrero',
-      imageUrl: 'https://images.openfoodfacts.org/images/products/301/762/401/0701/front_de.98.200.jpg',
-      nutriscore: 'e',
-      kcal100g: 539,
-    );
-
     return MaterialApp(
       title: 'Projet Flutter',
       debugShowCheckedModeBanner: false,
@@ -28,7 +18,7 @@ class App extends StatelessWidget {
       ),
       home: Scaffold(
         appBar: AppBar(title: const Text('Food App')),
-        body: ProductDetailScreen(product: nutella),
+        body: ProductListScreen(),
       ),
     );
   }
