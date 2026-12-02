@@ -1,4 +1,4 @@
-name: projet_flutter
+name: food_app
 description: "Projet du module Programmation multiplateforme avec Flutter."
 publish_to: 'none'
 version: 1.0.0+1
@@ -13,7 +13,7 @@ dependencies:
   material_ui: ^1.11.0
   http: ^1.6.0
   provider: ^6.1.5
-
+  mobile_scanner: ^7.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

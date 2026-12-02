@@ -1,7 +1,15 @@
+import 'package:food_app/providers/liked_provider.dart';
+import 'package:food_app/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const App());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => LikedModel(),
+      child: const App(),
+    ),
+  );
 }
 
 class App extends StatelessWidget {
@@ -15,9 +23,7 @@ class App extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
       ),
-      home: const Scaffold(
-        body: Center(child: Text('Point de départ du projet')),
-      ),
+      home: const HomeScreen(),
     );
   }
 }
