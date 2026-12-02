@@ -2,6 +2,7 @@ import 'package:food_app/models/product.dart';
 import 'package:food_app/services/product_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:food_app/screens/detail_screen.dart';
+import 'package:food_app/screens/scanner_screen.dart';
 
 class BarcodeSearchScreen extends StatefulWidget {
   const BarcodeSearchScreen({super.key});
@@ -36,6 +37,18 @@ class _BarcodeSearchScreenState extends State<BarcodeSearchScreen> {
     );
   }
 
+  Future<void> _scan() async {
+    // Ouvre le scanner et attend le code qu'il renvoie (null si on revient)
+    final code = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (context) => const ScannerScreen()),
+    );
+    if (code == null) return;
+
+    _codeController.text = code;
+    _search(); // et lance la recherche comme le bouton
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,6 +71,12 @@ class _BarcodeSearchScreenState extends State<BarcodeSearchScreen> {
                 onPressed: _search,
                 icon: const Icon(Icons.search),
                 label: const Text('Rechercher'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _scan,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: const Text('Scanner'),
               ),
             ],
           ),
