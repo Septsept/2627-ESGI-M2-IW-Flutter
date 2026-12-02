@@ -1,6 +1,8 @@
 import 'package:food_app/screens/barcode_search_screen.dart';
+import 'package:food_app/screens/daily_consume.dart';
 import 'package:food_app/screens/liked_products.dart';
 import 'package:food_app/screens/product_list_screen.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Écran principal : contient la barre de navigation du bas
@@ -19,6 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ProductListScreen(),
     BarcodeSearchScreen(),
     LikedProductsScreen(),
+    DailyConsumeScreen(),
   ];
 
   @override
@@ -35,6 +38,10 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Code-barres',
           ),
           NavigationDestination(icon: Icon(Icons.thumb_up), label: 'Likes'),
+          NavigationDestination(
+            icon: Icon(Icons.energy_savings_leaf_sharp),
+            label: 'Calories',
+          ),
         ],
       ),
     );

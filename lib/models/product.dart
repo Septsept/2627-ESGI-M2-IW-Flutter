@@ -39,11 +39,9 @@ class Product {
     return parts.isEmpty ? 'Aucune information disponible' : parts.join('\n');
   }
 
-  /// Construit un Product à partir du JSON de l'API Open Food Facts.
   factory Product.fromJson(Map<String, dynamic> json) {
     final nutriments = json['nutriments'] as Map<String, dynamic>?;
 
-    // L'API peut renvoyer "unknown" ou "not-applicable" : on ne garde que a à e
     final grade = json['nutriscore_grade'] as String?;
     const validGrades = ['a', 'b', 'c', 'd', 'e'];
 
