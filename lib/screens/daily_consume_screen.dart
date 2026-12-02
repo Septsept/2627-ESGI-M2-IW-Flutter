@@ -1,5 +1,7 @@
 import 'package:food_app/models/consumption_entry.dart';
 import 'package:food_app/models/product.dart';
+import 'package:food_app/screens/history_screen.dart';
+import 'package:food_app/services/consumption_storage.dart';
 import 'package:food_app/widgets/barcode_input.dart';
 import 'package:food_app/widgets/product_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,14 +17,33 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
   final _quantityController = TextEditingController();
 
   Product? _product;
-  double? _quantity; // en grammes
+  double? _quantity;
 
-  /// Tout ce qui a été ajouté à la journée
-  final List<ConsumptionEntry> _entries = [];
+  final _storage = ConsumptionStorage();
 
-  /// Total des calories de la journée : on additionne chaque entrée
+  /// tout l'historique
+  List<ConsumptionEntry> _entries = [];
+
+  /// aujourd'hui
+  List<ConsumptionEntry> get _todayEntries {
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    return _entries.where((entry) => entry.dayKey == today).toList();
+  }
+
   double get _totalCalories =>
-      _entries.fold(0, (sum, entry) => sum + entry.calories);
+      _todayEntries.fold(0, (sum, entry) => sum + entry.calories);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEntries();
+  }
+
+  Future<void> _loadEntries() async {
+    final entries = await _storage.load();
+    if (!mounted) return;
+    setState(() => _entries = entries);
+  }
 
   @override
   void dispose() {
@@ -39,7 +60,6 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
   }
 
   void _onQuantityChanged(String text) {
-    // tryParse renvoie null si le texte n'est pas un nombre
     setState(() => _quantity = double.tryParse(text.replaceAll(',', '.')));
   }
 
@@ -50,15 +70,23 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
 
     setState(() {
       _entries.add(ConsumptionEntry.fromProduct(product, quantity));
-      // On vide le formulaire pour pouvoir ajouter un autre produit
       _product = null;
       _quantity = null;
       _quantityController.clear();
     });
+    _storage.save(_entries);
   }
 
   void _removeEntry(ConsumptionEntry entry) {
     setState(() => _entries.remove(entry));
+    _storage.save(_entries);
+  }
+
+  void _openHistory() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => HistoryScreen(entries: _entries)),
+    );
   }
 
   @override
@@ -68,7 +96,16 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
     final canAdd = quantity != null && quantity > 0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ma consommation du jour')),
+      appBar: AppBar(
+        title: const Text('Ma consommation du jour'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: 'Historique',
+            onPressed: _openHistory,
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -135,10 +172,10 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          if (_entries.isEmpty)
+          if (_todayEntries.isEmpty)
             const Text('Rien pour le moment.')
           else
-            for (final entry in _entries)
+            for (final entry in _todayEntries)
               ListTile(
                 title: Text(
                   entry.product.name ?? 'Produit sans nom',

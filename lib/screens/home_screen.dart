@@ -1,6 +1,6 @@
 import 'package:food_app/screens/barcode_search_screen.dart';
-import 'package:food_app/screens/daily_consume.dart';
-import 'package:food_app/screens/liked_products.dart';
+import 'package:food_app/screens/daily_consume_screen.dart';
+import 'package:food_app/screens/liked_products_screen.dart';
 import 'package:food_app/screens/product_list_screen.dart';
 
 import 'package:material_ui/material_ui.dart';
