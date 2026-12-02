@@ -42,4 +42,25 @@ class ProductService {
   Future<List<Product>> fetchProducts() {
     return Future.wait(_codes.map(fetchProduct));
   }
+
+  /// Recherche des produits par nom : GET /cgi/search.pl?search_terms=...
+  Future<List<Product>> searchProducts(String query) async {
+    final uri = Uri.https(_host, '/cgi/search.pl', {
+      'search_terms': query,
+      'json': '1',
+      'page_size': '20',
+      'fields': _fields,
+      'lc': 'fr',
+    });
+    final response = await http.get(uri, headers: _headers);
+    if (response.statusCode != 200) {
+      throw Exception('Erreur HTTP ${response.statusCode}');
+    }
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final products = data['products'] as List<dynamic>? ?? [];
+    return products
+        .map((json) => Product.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
 }
