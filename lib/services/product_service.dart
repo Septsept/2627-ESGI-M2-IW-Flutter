@@ -5,9 +5,7 @@ import 'package:http/http.dart' as http;
 
 class ProductService {
   static const _host = 'world.openfoodfacts.org';
-  static const _headers = {
-    'User-Agent': 'Mordu/1.0 (projet etudiant Flutter)',
-  };
+  static const _headers = {'User-Agent': 'Mordu/1.0 (projet etudiant Flutter)'};
   static const _fields =
       'code,product_name,brands,image_front_small_url,nutriscore_grade,'
       'nutriments,ingredients_text_fr,ingredients_text';

@@ -4,6 +4,7 @@ import 'package:food_app/providers/liked_provider.dart';
 import 'package:food_app/screens/history_screen.dart';
 import 'package:food_app/services/consumption_storage.dart';
 import 'package:food_app/widgets/barcode_input.dart';
+import 'package:food_app/widgets/macros_row.dart';
 import 'package:food_app/widgets/product_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -34,6 +35,8 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
 
   double get _totalCalories =>
       _todayEntries.fold(0, (sum, entry) => sum + entry.calories);
+
+  Macros get _totalMacros => Macros.sum(_todayEntries);
 
   @override
   void initState() {
@@ -173,6 +176,8 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
                     '${_totalCalories.round()} kcal',
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
+                  const SizedBox(height: 12),
+                  MacrosRow(macros: _totalMacros),
                 ],
               ),
             ),
@@ -219,6 +224,16 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
+              if (quantity != null) ...[
+                const SizedBox(height: 8),
+                if (product.hasMacros)
+                  MacrosRow(macros: Macros.fromProduct(product, quantity))
+                else
+                  const Text(
+                    'Macros non renseignées pour ce produit.',
+                    textAlign: TextAlign.center,
+                  ),
+              ],
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: canAdd ? _addToDay : null,
@@ -246,7 +261,8 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 subtitle: Text(
-                  '${entry.grams.round()} g · ${entry.calories.round()} kcal',
+                  '${entry.grams.round()} g · ${entry.calories.round()} kcal\n'
+                  '${entry.macros.shortText}',
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline),

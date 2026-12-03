@@ -1,6 +1,6 @@
 # Mordu
 
-> Une application pour consulter les informations nutritionnelles des produits alimentaires (Nutri-Score, calories, ingrédients) grâce à leur code-barres ou à leur nom, garder une liste de ses produits préférés et suivre les calories consommées chaque jour.
+> Une application pour consulter les informations nutritionnelles des produits alimentaires (Nutri-Score, calories, macros, ingrédients) grâce à leur code-barres ou à leur nom, garder une liste de ses produits préférés et suivre les calories et les macros consommées chaque jour.
 
 ## Auteur
 
@@ -19,10 +19,10 @@
 - Consulter une liste de produits chargée depuis l'API Open Food Facts
 - Rechercher des produits par leur nom depuis l'onglet Produits
 - Rechercher un produit à partir de son code-barres, en le saisissant ou en le scannant avec la caméra
-- Voir le détail d'un produit : image, marque, Nutri-Score expliqué, kcal pour 100 g, ingrédients
+- Voir le détail d'un produit : image, marque, Nutri-Score expliqué, kcal et macros (protéines, glucides, lipides) pour 100 g, ingrédients
 - Liker ou disliker un produit, et retrouver ses produits likés dans un onglet dédié
-- Compter ses calories de la journée : choisir un produit (par code-barres ou parmi ses produits likés), saisir la quantité en grammes, l'ajouter à sa journée
-- Consulter l'historique des calories consommées, jour par jour
+- Compter ses calories et ses macros de la journée : choisir un produit (par code-barres ou parmi ses produits likés), saisir la quantité en grammes, l'ajouter à sa journée
+- Consulter l'historique des calories et des macros consommées, jour par jour
 - Retrouver ses likes et son historique après avoir fermé l'application (base de données SQLite sur l'appareil)
 - Utiliser l'application dans un navigateur : la version web est déployée automatiquement sur GitHub Pages
 
@@ -44,6 +44,7 @@ Le logo est le mot « mordu » dont le o porte la trace d'une bouchée ; ce o cr
 
 - Fichiers du logo et règles d'usage : [docs/logo/final/](docs/logo/final/) ([GUIDE.md](docs/logo/final/GUIDE.md)).
 - Thème de l'app : `ColorScheme.fromSeed` à partir du rouge tomate (`lib/main.dart`).
+- Typographie : **Fredoka** (arrondie) pour les titres, **Nunito Sans** pour le texte. Les fichiers sont embarqués dans `assets/fonts/` (déclarés dans `pubspec.yaml`), donc l'app n'a pas besoin d'internet pour les afficher. Les deux polices sont sous licence SIL OFL ; leurs licences apparaissent dans la page « Licences » de l'app.
 - Icônes Android, iOS et web : générées avec `flutter_launcher_icons` depuis `docs/logo/final/app/` (configuration dans `pubspec.yaml`). Pour les régénérer : `dart run flutter_launcher_icons`.
 
 ## Écrans
@@ -55,8 +56,8 @@ Le logo est le mot « mordu » dont le o porte la trace d'une bouchée ; ce o cr
 | Code-barres | Rechercher un produit par son code-barres, saisi ou scanné | `lib/screens/barcode_search_screen.dart` |
 | Scanner | Afficher la caméra et renvoyer le premier code-barres lu à l'écran précédent | `lib/screens/scanner_screen.dart` |
 | Likes | Lister les produits likés, retirer un like en glissant la carte | `lib/screens/liked_products_screen.dart` |
-| Calories | Ajouter un produit (code-barres ou produit liké) et une quantité à sa journée, voir le total du jour, supprimer une entrée | `lib/screens/daily_consume_screen.dart` |
-| Historique | Lister les jours passés avec leur total de calories ; chaque jour se déplie pour montrer le détail | `lib/screens/history_screen.dart` |
+| Calories | Ajouter un produit (code-barres ou produit liké) et une quantité à sa journée, voir le total du jour en calories et en macros, supprimer une entrée | `lib/screens/daily_consume_screen.dart` |
+| Historique | Lister les jours passés avec leur total de calories et de macros ; chaque jour se déplie pour montrer le détail | `lib/screens/history_screen.dart` |
 | Détail | Afficher le détail d'un produit, le liker ou le disliker | `lib/screens/detail_screen.dart` |
 
 Le champ de code-barres et ses boutons « Rechercher » et « Scanner » forment un widget réutilisable, `BarcodeInput` (`lib/widgets/barcode_input.dart`). Il est utilisé dans l'onglet Code-barres, qui ouvre le détail du produit trouvé, et dans l'onglet Calories, qui propose de l'ajouter à la journée.
@@ -100,10 +101,11 @@ lib/
 │   └── detail_screen.dart
 └── widgets/
     ├── product_card.dart
-    └── barcode_input.dart
+    ├── barcode_input.dart
+    └── macros_row.dart
 ```
 
-**Modèles :** `Product` représente un produit Open Food Facts. `ConsumptionEntry` représente un produit consommé : le produit, la quantité en grammes, les calories calculées (`kcal100g × grammes / 100`) et la date. `Product` se construit depuis le JSON de l'API (`fromJson`). `ConsumptionEntry` se convertit en ligne de base de données (`toRow` / `fromRow`) et porte l'`id` de sa ligne, qui sert à la supprimer.
+**Modèles :** `Product` représente un produit Open Food Facts. `ConsumptionEntry` représente un produit consommé : le produit, la quantité en grammes, les calories calculées (`kcal100g × grammes / 100`), les macros calculées de la même façon (`Macros` : protéines, glucides, lipides) et la date. `Product` se construit depuis le JSON de l'API (`fromJson`). `ConsumptionEntry` se convertit en ligne de base de données (`toRow` / `fromRow`) et porte l'`id` de sa ligne, qui sert à la supprimer.
 
 **État global :** un seul `ChangeNotifier`, `LikedModel` (`lib/providers/liked_provider.dart`), fourni à toute l'application dans `main.dart`. Il contient les produits likés, rangés par code-barres, et expose `items`, `count`, `isLiked()`, `add()` et `remove()`.
 
@@ -117,11 +119,15 @@ Le dislike, lui, reste un état local à l'écran détail (`setState`). Les entr
 
 | Table | Colonnes | Utilisée par |
 |-------|----------|--------------|
-| `liked_products` | `code` (clé primaire), `name`, `brands`, `image_url`, `nutriscore`, `kcal_100g`, `ingredients` | `LikedStorage` (`lib/services/liked_storage.dart`) |
-| `consumption_entries` | `id` (clé primaire auto-incrémentée), `code`, `name`, `grams`, `calories`, `date` | `ConsumptionStorage` (`lib/services/consumption_storage.dart`) |
+| `liked_products` | `code` (clé primaire), `name`, `brands`, `image_url`, `nutriscore`, `kcal_100g`, `proteins_100g`, `carbs_100g`, `fat_100g`, `ingredients` | `LikedStorage` (`lib/services/liked_storage.dart`) |
+| `consumption_entries` | `id` (clé primaire auto-incrémentée), `code`, `name`, `grams`, `calories`, `proteins`, `carbs`, `fat`, `date` | `ConsumptionStorage` (`lib/services/consumption_storage.dart`) |
 
 - **Likes** : `LikedModel` lit la table à sa création (`load`), ajoute une ligne à chaque `add` (`insert`) et la supprime à chaque `remove` (`delete`, par code-barres).
 - **Consommation** : l'écran Calories lit la table dans `initState`. Un ajout insère d'abord la ligne, puis affiche l'entrée avec l'`id` renvoyé par la base ; une suppression efface la ligne par son `id`.
+
+La base est en **version 2** : la version 2 a ajouté les colonnes des macros. Une base créée par l'ancienne version est mise à jour au démarrage (`onUpgrade`, avec `ALTER TABLE`), sans perdre les likes ni l'historique ; les anciennes entrées comptent alors 0 g de macros.
+
+**Limite des macros :** Open Food Facts donne les macros pour 100 g des produits emballés, saisies par des bénévoles. Quand une valeur manque, elle compte pour 0 et l'écran Calories l'indique (« Macros non renseignées pour ce produit »).
 
 Si la base ne peut pas être lue, `load()` renvoie une liste vide au lieu de faire planter l'application.
 

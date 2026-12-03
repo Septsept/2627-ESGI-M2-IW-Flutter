@@ -32,6 +32,9 @@ class LikedStorage {
     'image_url': product.imageUrl,
     'nutriscore': product.nutriscore,
     'kcal_100g': product.kcal100g,
+    'proteins_100g': product.proteins100g,
+    'carbs_100g': product.carbs100g,
+    'fat_100g': product.fat100g,
     'ingredients': product.ingredients,
   };
 
@@ -42,6 +45,9 @@ class LikedStorage {
     imageUrl: row['image_url'] as String?,
     nutriscore: row['nutriscore'] as String?,
     kcal100g: (row['kcal_100g'] as num?)?.toDouble(),
+    proteins100g: (row['proteins_100g'] as num?)?.toDouble(),
+    carbs100g: (row['carbs_100g'] as num?)?.toDouble(),
+    fat100g: (row['fat_100g'] as num?)?.toDouble(),
     ingredients: row['ingredients'] as String?,
   );
 }
