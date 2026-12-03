@@ -36,6 +36,16 @@
 |---------|------------------|------------|
 | ![Scanner](docs/captures/scanner.png) | ![Calories](docs/captures/calories.png) | ![Historique](docs/captures/historique.png) |
 
+## Identité visuelle
+
+![Logo Mordu](docs/logo/final/png/mordu-horizontal.png)
+
+Le logo est le mot « mordu » dont le o porte la trace d'une bouchée ; ce o croqué sert seul d'icône d'app. Couleurs : rouge tomate `#D9402A`, encre `#241A16`, crème `#FFF4E5`.
+
+- Fichiers du logo et règles d'usage : [docs/logo/final/](docs/logo/final/) ([GUIDE.md](docs/logo/final/GUIDE.md)).
+- Thème de l'app : `ColorScheme.fromSeed` à partir du rouge tomate (`lib/main.dart`).
+- Icônes Android, iOS et web : générées avec `flutter_launcher_icons` depuis `docs/logo/final/app/` (configuration dans `pubspec.yaml`). Pour les régénérer : `dart run flutter_launcher_icons`.
+
 ## Écrans
 
 | Écran | Rôle | Fichier |

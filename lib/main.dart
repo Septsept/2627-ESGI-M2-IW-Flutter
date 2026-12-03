@@ -21,7 +21,12 @@ class App extends StatelessWidget {
       title: 'Mordu',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        // Couleurs du logo : rouge tomate (#D9402A), encre (#241A16).
+        // « fidelity » garde la couleur principale proche du rouge tomate.
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFD9402A),
+          dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+        ),
       ),
       home: const HomeScreen(),
     );

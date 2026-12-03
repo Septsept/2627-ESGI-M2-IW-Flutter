@@ -21,6 +21,20 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+
+# Icônes de l'app, générées avec : dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "docs/logo/final/app/icon-full.png"
+  android: true
+  adaptive_icon_background: "#D9402A"
+  adaptive_icon_foreground: "docs/logo/final/app/icon-foreground.png"
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    background_color: "#FFF4E5"
+    theme_color: "#D9402A"
