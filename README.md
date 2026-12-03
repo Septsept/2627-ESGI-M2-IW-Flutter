@@ -21,7 +21,7 @@
 - Rechercher un produit à partir de son code-barres, en le saisissant ou en le scannant avec la caméra
 - Voir le détail d'un produit : image, marque, Nutri-Score expliqué, kcal pour 100 g, ingrédients
 - Liker ou disliker un produit, et retrouver ses produits likés dans un onglet dédié
-- Compter ses calories de la journée : choisir un produit, saisir la quantité en grammes, l'ajouter à sa journée
+- Compter ses calories de la journée : choisir un produit (par code-barres ou parmi ses produits likés), saisir la quantité en grammes, l'ajouter à sa journée
 - Consulter l'historique des calories consommées, jour par jour
 - Retrouver ses likes et son historique après avoir fermé l'application (sauvegarde sur l'appareil)
 - Utiliser l'application dans un navigateur : la version web est déployée automatiquement sur GitHub Pages
@@ -45,7 +45,7 @@
 | Code-barres | Rechercher un produit par son code-barres, saisi ou scanné | `lib/screens/barcode_search_screen.dart` |
 | Scanner | Afficher la caméra et renvoyer le premier code-barres lu à l'écran précédent | `lib/screens/scanner_screen.dart` |
 | Likes | Lister les produits likés, retirer un like en glissant la carte | `lib/screens/liked_products_screen.dart` |
-| Calories | Ajouter un produit et une quantité à sa journée, voir le total du jour, supprimer une entrée | `lib/screens/daily_consume_screen.dart` |
+| Calories | Ajouter un produit (code-barres ou produit liké) et une quantité à sa journée, voir le total du jour, supprimer une entrée | `lib/screens/daily_consume_screen.dart` |
 | Historique | Lister les jours passés avec leur total de calories ; chaque jour se déplie pour montrer le détail | `lib/screens/history_screen.dart` |
 | Détail | Afficher le détail d'un produit, le liker ou le disliker | `lib/screens/detail_screen.dart` |
 
@@ -98,6 +98,7 @@ lib/
 
 - **Écran détail** : lit l'état avec `context.watch` pour colorer le bouton 👍, et le modifie avec `context.read` (`add` / `remove`) au clic.
 - **Écran Likes** : lit l'état avec `context.watch` pour afficher la liste et le compteur, et le modifie avec `context.read().remove()` quand on glisse une carte.
+- **Écran Calories** : lit l'état avec `context.watch` pour activer le bouton « Choisir parmi mes likes », et avec `context.read` pour afficher les produits likés dans une feuille du bas (`showModalBottomSheet`). Le produit choisi est renvoyé avec `Navigator.pop(context, product)`.
 
 Le dislike, lui, reste un état local à l'écran détail (`setState`). Les entrées de consommation sont aussi un état local, celui de l'écran Calories, qui transmet la liste à l'écran Historique par son constructeur.
 
@@ -115,7 +116,7 @@ Si les données sauvegardées sont illisibles, `load()` renvoie une liste vide a
 | E1 | 4 à 5 écrans minimum | `lib/screens/` : `home_screen`, `product_list_screen`, `barcode_search_screen`, `scanner_screen`, `liked_products_screen`, `daily_consume_screen`, `history_screen`, `detail_screen` | 8 écrans |
 | E2 | Liste issue d'un webservice | `product_list_screen.dart`, `FutureBuilder` + `ListView.builder` | Indicateur de chargement (`CircularProgressIndicator`), message « Erreur de chargement » en cas d'échec et « Aucun produit trouvé » si la recherche ne renvoie rien |
 | E3 | Écran de détail pour chaque élément | `detail_screen.dart` | Le `Product` sélectionné est passé au constructeur `ProductDetailScreen(product: ...)` |
-| E4 | État global avec Provider | `providers/liked_provider.dart`, fourni dans `main.dart` | Liste des produits likés, lue et modifiée depuis l'écran détail et l'écran Likes |
+| E4 | État global avec Provider | `providers/liked_provider.dart`, fourni dans `main.dart` | Liste des produits likés, lue et modifiée depuis l'écran détail et l'écran Likes, lue depuis l'écran Calories |
 | E5 | Layouts | `detail_screen.dart`, `product_card.dart`, `liked_products_screen.dart`, `daily_consume_screen.dart`, `history_screen.dart` | Contenu défilant (`ListView`), textes tronqués (`maxLines` + `ellipsis`), images de taille fixe, `SafeArea` pour les boutons du bas |
 | E6 | Stateful widget qui modifie le rendu | `detail_screen.dart` (dislike), `home_screen.dart` (onglet actif), `daily_consume_screen.dart` (calories), `barcode_input.dart` (recherche) | Le bouton 👎 se remplit et devient rouge ; l'onglet sélectionné change l'écran affiché ; les calories se recalculent pendant la saisie de la quantité et le total du jour se met à jour ; le champ code-barres affiche un chargement puis une erreur si le produit est introuvable |
 | E7 | Navigation | `widgets/product_card.dart` (`Navigator.push`), `home_screen.dart` (`NavigationBar`), `barcode_input.dart` / `scanner_screen.dart`, `daily_consume_screen.dart` | Le produit cliqué est transmis à l'écran détail, depuis la liste, la recherche ou les likes ; le scanner renvoie le code lu avec `Navigator.pop(context, code)` ; l'écran Calories passe ses entrées à l'écran Historique |

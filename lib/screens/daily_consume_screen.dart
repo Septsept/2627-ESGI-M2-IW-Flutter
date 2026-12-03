@@ -1,10 +1,12 @@
 import 'package:food_app/models/consumption_entry.dart';
 import 'package:food_app/models/product.dart';
+import 'package:food_app/providers/liked_provider.dart';
 import 'package:food_app/screens/history_screen.dart';
 import 'package:food_app/services/consumption_storage.dart';
 import 'package:food_app/widgets/barcode_input.dart';
 import 'package:food_app/widgets/product_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class DailyConsumeScreen extends StatefulWidget {
   const DailyConsumeScreen({super.key});
@@ -82,6 +84,49 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
     _storage.save(_entries);
   }
 
+  Future<void> _pickFromLikes() async {
+    final products = context.read<LikedModel>().items;
+
+    final product = await showModalBottomSheet<Product>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.7,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  'Mes likes',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  children: [
+                    for (final product in products)
+                      ProductCard(
+                        product: product,
+                        onTap: () => Navigator.pop(context, product),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (product != null) _onProductFound(product);
+  }
+
   void _openHistory() {
     Navigator.push(
       context,
@@ -94,6 +139,8 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
     final product = _product;
     final quantity = _quantity;
     final canAdd = quantity != null && quantity > 0;
+    // watch : le bouton s'active dès qu'un produit est liké
+    final hasLikes = context.watch<LikedModel>().count > 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -128,6 +175,16 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
 
           // --- Ajouter un produit ---
           BarcodeInput(onProductFound: _onProductFound),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: hasLikes ? _pickFromLikes : null,
+            icon: const Icon(Icons.thumb_up),
+            label: Text(
+              hasLikes
+                  ? 'Choisir parmi mes likes'
+                  : 'Aucun produit liké pour le moment',
+            ),
+          ),
           if (product != null) ...[
             const SizedBox(height: 24),
             ProductCard(product: product),
