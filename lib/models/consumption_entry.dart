@@ -2,12 +2,15 @@ import 'package:food_app/models/product.dart';
 
 class ConsumptionEntry {
   const ConsumptionEntry({
+    this.id,
     required this.product,
     required this.grams,
     required this.calories,
     required this.date,
   });
 
+  /// Identifiant dans la base ; `null` tant que l'entrée n'est pas enregistrée.
+  final int? id;
   final Product product;
   final double grams;
   final double calories;
@@ -24,7 +27,16 @@ class ConsumptionEntry {
 
   String get dayKey => date.toIso8601String().substring(0, 10);
 
-  Map<String, dynamic> toJson() => {
+  ConsumptionEntry withId(int id) => ConsumptionEntry(
+    id: id,
+    product: product,
+    grams: grams,
+    calories: calories,
+    date: date,
+  );
+
+  /// Ligne de la table `consumption_entries` (sans `id`, donné par la base).
+  Map<String, Object?> toRow() => {
     'code': product.code,
     'name': product.name,
     'grams': grams,
@@ -32,16 +44,17 @@ class ConsumptionEntry {
     'date': date.toIso8601String(),
   };
 
-  /// Pour relire une entrée sauvegardée.
-  factory ConsumptionEntry.fromJson(Map<String, dynamic> json) {
+  /// Pour relire une ligne de la table `consumption_entries`.
+  factory ConsumptionEntry.fromRow(Map<String, Object?> row) {
     return ConsumptionEntry(
+      id: row['id'] as int,
       product: Product(
-        code: json['code'] as String,
-        name: json['name'] as String?,
+        code: row['code'] as String,
+        name: row['name'] as String?,
       ),
-      grams: (json['grams'] as num).toDouble(),
-      calories: (json['calories'] as num).toDouble(),
-      date: DateTime.parse(json['date'] as String),
+      grams: (row['grams'] as num).toDouble(),
+      calories: (row['calories'] as num).toDouble(),
+      date: DateTime.parse(row['date'] as String),
     );
   }
 }

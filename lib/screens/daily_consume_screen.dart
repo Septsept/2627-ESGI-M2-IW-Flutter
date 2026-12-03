@@ -65,23 +65,29 @@ class _DailyConsumeScreenState extends State<DailyConsumeScreen> {
     setState(() => _quantity = double.tryParse(text.replaceAll(',', '.')));
   }
 
-  void _addToDay() {
+  Future<void> _addToDay() async {
     final product = _product;
     final quantity = _quantity;
     if (product == null || quantity == null || quantity <= 0) return;
 
+    // On enregistre d'abord en base pour récupérer l'id de la ligne,
+    // nécessaire pour pouvoir la supprimer ensuite.
+    final entry = await _storage.insert(
+      ConsumptionEntry.fromProduct(product, quantity),
+    );
+    if (!mounted) return;
+
     setState(() {
-      _entries.add(ConsumptionEntry.fromProduct(product, quantity));
+      _entries.add(entry);
       _product = null;
       _quantity = null;
       _quantityController.clear();
     });
-    _storage.save(_entries);
   }
 
   void _removeEntry(ConsumptionEntry entry) {
     setState(() => _entries.remove(entry));
-    _storage.save(_entries);
+    _storage.delete(entry);
   }
 
   Future<void> _pickFromLikes() async {

@@ -1,4 +1,4 @@
-# Food App
+# Mordu
 
 > Une application pour consulter les informations nutritionnelles des produits alimentaires (Nutri-Score, calories, ingrédients) grâce à leur code-barres ou à leur nom, garder une liste de ses produits préférés et suivre les calories consommées chaque jour.
 
@@ -23,7 +23,7 @@
 - Liker ou disliker un produit, et retrouver ses produits likés dans un onglet dédié
 - Compter ses calories de la journée : choisir un produit (par code-barres ou parmi ses produits likés), saisir la quantité en grammes, l'ajouter à sa journée
 - Consulter l'historique des calories consommées, jour par jour
-- Retrouver ses likes et son historique après avoir fermé l'application (sauvegarde sur l'appareil)
+- Retrouver ses likes et son historique après avoir fermé l'application (base de données SQLite sur l'appareil)
 - Utiliser l'application dans un navigateur : la version web est déployée automatiquement sur GitHub Pages
 
 ## Captures d'écran
@@ -55,7 +55,7 @@ Le champ de code-barres et ses boutons « Rechercher » et « Scanner » forment
 
 - **Nom :** Open Food Facts
 - **Documentation :** https://openfoodfacts.github.io/openfoodfacts-server/api/ref-v3/
-- **Clé nécessaire :** Non. L'API Open Food Facts est publique et gratuite en lecture. Elle demande seulement un en-tête `User-Agent` qui identifie l'application (`FoodApp/1.0`).
+- **Clé nécessaire :** Non. L'API Open Food Facts est publique et gratuite en lecture. Elle demande seulement un en-tête `User-Agent` qui identifie l'application (`Mordu/1.0`).
 
 | Méthode | Endpoint | Utilisé dans |
 |---------|----------|--------------|
@@ -74,6 +74,7 @@ lib/
 │   └── consumption_entry.dart
 ├── services/
 │   ├── product_service.dart
+│   ├── app_database.dart
 │   ├── liked_storage.dart
 │   └── consumption_storage.dart
 ├── providers/
@@ -92,7 +93,7 @@ lib/
     └── barcode_input.dart
 ```
 
-**Modèles :** `Product` représente un produit Open Food Facts. `ConsumptionEntry` représente un produit consommé : le produit, la quantité en grammes, les calories calculées (`kcal100g × grammes / 100`) et la date. Les deux savent se convertir en JSON (`toJson` / `fromJson`) pour être sauvegardés.
+**Modèles :** `Product` représente un produit Open Food Facts. `ConsumptionEntry` représente un produit consommé : le produit, la quantité en grammes, les calories calculées (`kcal100g × grammes / 100`) et la date. `Product` se construit depuis le JSON de l'API (`fromJson`). `ConsumptionEntry` se convertit en ligne de base de données (`toRow` / `fromRow`) et porte l'`id` de sa ligne, qui sert à la supprimer.
 
 **État global :** un seul `ChangeNotifier`, `LikedModel` (`lib/providers/liked_provider.dart`), fourni à toute l'application dans `main.dart`. Il contient les produits likés, rangés par code-barres, et expose `items`, `count`, `isLiked()`, `add()` et `remove()`.
 
@@ -102,12 +103,19 @@ lib/
 
 Le dislike, lui, reste un état local à l'écran détail (`setState`). Les entrées de consommation sont aussi un état local, celui de l'écran Calories, qui transmet la liste à l'écran Historique par son constructeur.
 
-**Sauvegarde sur l'appareil :** les données sont enregistrées avec `shared_preferences`, sous forme de texte JSON stocké sous une seule clé.
+**Base de données SQLite :** les likes et l'historique sont enregistrés dans une base SQLite, `food_app.db`, avec le package `sqflite`. `AppDatabase` (`lib/services/app_database.dart`) ouvre la base une seule fois et crée les deux tables au premier lancement.
 
-- `ProductStorage` (`lib/services/liked_storage.dart`), clé `liked_products` : `LikedModel` charge les likes à sa création et les sauvegarde à chaque `add` ou `remove`.
-- `ConsumptionStorage` (`lib/services/consumption_storage.dart`), clé `consumption_entries` : l'écran Calories charge l'historique dans `initState` et le sauvegarde à chaque ajout ou suppression.
+| Table | Colonnes | Utilisée par |
+|-------|----------|--------------|
+| `liked_products` | `code` (clé primaire), `name`, `brands`, `image_url`, `nutriscore`, `kcal_100g`, `ingredients` | `LikedStorage` (`lib/services/liked_storage.dart`) |
+| `consumption_entries` | `id` (clé primaire auto-incrémentée), `code`, `name`, `grams`, `calories`, `date` | `ConsumptionStorage` (`lib/services/consumption_storage.dart`) |
 
-Si les données sauvegardées sont illisibles, `load()` renvoie une liste vide au lieu de faire planter l'application.
+- **Likes** : `LikedModel` lit la table à sa création (`load`), ajoute une ligne à chaque `add` (`insert`) et la supprime à chaque `remove` (`delete`, par code-barres).
+- **Consommation** : l'écran Calories lit la table dans `initState`. Un ajout insère d'abord la ligne, puis affiche l'entrée avec l'`id` renvoyé par la base ; une suppression efface la ligne par son `id`.
+
+Si la base ne peut pas être lue, `load()` renvoie une liste vide au lieu de faire planter l'application.
+
+**Sur le web**, `sqflite` ne fonctionne pas directement : l'application utilise `sqflite_common_ffi_web`, une version de SQLite compilée en WebAssembly. Les fichiers `web/sqlite3.wasm` et `web/sqflite_sw.js` qu'elle demande ont été générés avec `dart run sqflite_common_ffi_web:setup` et sont versionnés, pour que le déploiement GitHub Pages fonctionne sans étape en plus.
 
 ## Respect des exigences
 

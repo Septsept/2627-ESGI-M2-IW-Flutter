@@ -58,16 +58,6 @@ class Product {
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'code': code,
-    'product_name': name,
-    'brands': brands,
-    'image_front_small_url': imageUrl,
-    'nutriscore_grade': nutriscore,
-    'nutriments': {'energy-kcal_100g': kcal100g},
-    'ingredients_text': ingredients,
-  };
-
   String _nutriscoreLabel() {
     switch (nutriscore!.toLowerCase()) {
       case 'a':
